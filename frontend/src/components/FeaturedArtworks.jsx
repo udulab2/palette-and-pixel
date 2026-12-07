@@ -1,49 +1,36 @@
+import { useState, useEffect } from 'react';
 import './FeaturedArtworks.css';
 
-const ARTWORKS = [
-  {
-    id: 101,
-    title: 'Crimson Dusk Over Kandy',
-    artist: 'Kasun Silva',
-    price: 45.0,
-    image: 'https://images.unsplash.com/photo-1549490349-8643362247b5?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 102,
-    title: 'Lotus Pond Reflections',
-    artist: 'Nethmi Perera',
-    price: 38.0,
-    image: 'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 103,
-    title: 'Monochrome Gaze',
-    artist: 'Ravindu Jayawardena',
-    price: 55.0,
-    image: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 104,
-    title: 'Teal & Ochre Horizon',
-    artist: 'Amaya Fernando',
-    price: 62.0,
-    image: 'https://images.unsplash.com/photo-1501472312651-726afe119ff1?auto=format&fit=crop&w=600&q=80',
-  },
-];
-
 export default function FeaturedArtworks({ onAddToCart }) {
+  const [featured, setFeatured] = useState([]);
+
+  useEffect(() => {
+    fetch('http://127.0.0.1:8000/api/artworks/')
+      .then((res) => res.json())
+      .then((data) => {
+        const items = data
+          .filter((item) => item.is_featured)
+          .map((item) => ({
+            id: item.id,
+            title: item.title,
+            artist: item.artist_name,
+            price: Number(item.price),
+            image: item.image_url,
+          }));
+        setFeatured(items);
+      })
+      .catch((err) => console.error('Error loading featured artworks:', err));
+  }, []);
+
   return (
-    <section className="featured-section" id="explore">
+    <section className="featured-section">
       <div className="section-header">
-        <div>
-          <h2>Featured Artworks</h2>
-          <p>Original pieces available for immediate acquisition and framing</p>
-        </div>
-        <a href="#explore" className="view-all-link">Explore Marketplace →</a>
+        <h2>Featured Artworks</h2>
+        <p>Handpicked original pieces from our independent studio community</p>
       </div>
 
-      <div className="artworks-grid">
-        {ARTWORKS.map((art) => (
+      <div className="featured-grid">
+        {featured.map((art) => (
           <div className="art-card" key={art.id}>
             <div className="art-image-wrap">
               <img src={art.image} alt={art.title} />
