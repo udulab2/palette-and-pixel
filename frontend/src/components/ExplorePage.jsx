@@ -1,92 +1,51 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import './ExplorePage.css';
-
-const ALL_ARTWORKS = [
-  {
-    id: 101,
-    title: 'Crimson Dusk Over Kandy',
-    artist: 'Kasun Silva',
-    category: 'Landscapes',
-    price: 45.0,
-    image: 'https://images.unsplash.com/photo-1549490349-8643362247b5?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 102,
-    title: 'Lotus Pond Reflections',
-    artist: 'Nethmi Perera',
-    category: 'Landscapes',
-    price: 38.0,
-    image: 'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 103,
-    title: 'Monochrome Gaze',
-    artist: 'Ravindu Jayawardena',
-    category: 'Portraits',
-    price: 55.0,
-    image: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 104,
-    title: 'Teal & Ochre Horizon',
-    artist: 'Amaya Fernando',
-    category: 'Abstract',
-    price: 62.0,
-    image: 'https://images.unsplash.com/photo-1501472312651-726afe119ff1?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 105,
-    title: 'Temple Floral Offering',
-    artist: 'Nethmi Perera',
-    category: 'Traditional',
-    price: 48.0,
-    image: 'https://images.unsplash.com/photo-1579783901586-d88db74b4fe4?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 106,
-    title: 'Neon Cyberpunk Rhythm',
-    artist: 'Kasun Silva',
-    category: 'Digital',
-    price: 35.0,
-    image: 'https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 107,
-    title: 'Burnt Sienna Geometry',
-    artist: 'Amaya Fernando',
-    category: 'Abstract',
-    price: 75.0,
-    image: 'https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 108,
-    title: 'Silent Observer Study',
-    artist: 'Ravindu Jayawardena',
-    category: 'Portraits',
-    price: 50.0,
-    image: 'https://images.unsplash.com/photo-1536924940846-227afb31e2a5?auto=format&fit=crop&w=600&q=80',
-  },
-];
 
 const CATEGORIES = ['All', 'Landscapes', 'Abstract', 'Portraits', 'Traditional', 'Digital'];
 
 export default function ExplorePage({ onAddToCart, searchQuery = '' }) {
+  const [artworks, setArtworks] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [sortBy, setSortBy] = useState('featured');
 
-  const filteredArtworks = ALL_ARTWORKS.filter((art) => {
-    const matchesCategory =
-      selectedCategory === 'All' || art.category === selectedCategory;
-    const matchesSearch =
-      art.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      art.artist.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      art.category.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  }).sort((a, b) => {
-    if (sortBy === 'price-asc') return a.price - b.price;
-    if (sortBy === 'price-desc') return b.price - a.price;
-    return 0;
-  });
+  useEffect(() => {
+    fetch('http://127.0.0.1:8000/api/artworks/')
+      .then((res) => res.json())
+      .then((data) => {
+        const formatted = data.map((item) => ({
+          id: item.id,
+          title: item.title,
+          artist: item.artist_name,
+          category: item.category,
+          price: Number(item.price),
+          image: item.image_url,
+          is_featured: item.is_featured,
+        }));
+        setArtworks(formatted);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error('Failed to fetch artworks:', err);
+        setLoading(false);
+      });
+  }, []);
+
+  const filteredArtworks = artworks
+    .filter((art) => {
+      const matchesCategory =
+        selectedCategory === 'All' || art.category === selectedCategory;
+      const matchesSearch =
+        art.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        art.artist.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        art.category.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesCategory && matchesSearch;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'price-asc') return a.price - b.price;
+      if (sortBy === 'price-desc') return b.price - a.price;
+      return 0;
+    });
 
   return (
     <section className="explore-page">
@@ -119,7 +78,11 @@ export default function ExplorePage({ onAddToCart, searchQuery = '' }) {
         </select>
       </div>
 
-      {filteredArtworks.length === 0 ? (
+      {loading ? (
+        <div className="empty-state">
+          <h3>Loading gallery artworks...</h3>
+        </div>
+      ) : filteredArtworks.length === 0 ? (
         <div className="empty-state">
           <h3>No artworks found</h3>
           <p>Try clearing your search or selecting another category.</p>
