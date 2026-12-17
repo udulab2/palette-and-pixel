@@ -6,6 +6,8 @@ import CuratedCollections from './components/CuratedCollections';
 import FeaturedArtworks from './components/FeaturedArtworks';
 import ExplorePage from './components/ExplorePage';
 import ArtistsPage from './components/ArtistsPage';
+import { LoginPage, SignUpPage } from './components/AuthPages';
+import ProfilePage from './components/ProfilePage';
 import CartDrawer from './components/CartDrawer';
 
 function App() {
@@ -13,6 +15,7 @@ function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [activePage, setActivePage] = useState('home');
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentUser, setCurrentUser] = useState(null);
 
   const handleAddToCart = (artwork) => {
     const newItem = {
@@ -41,6 +44,11 @@ function App() {
     setActivePage('explore');
   };
 
+  const handleLogout = () => {
+    setCurrentUser(null);
+    setActivePage('home');
+  };
+
   return (
     <div>
       <Navbar
@@ -50,6 +58,7 @@ function App() {
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onOpenCart={() => setIsCartOpen(true)}
+        currentUser={currentUser}
       />
 
       {activePage === 'home' && (
@@ -70,6 +79,29 @@ function App() {
 
       {activePage === 'artists' && (
         <ArtistsPage onSelectArtist={handleSelectArtist} />
+      )}
+
+      {activePage === 'login' && (
+        <LoginPage
+          onNavigate={setActivePage}
+          onAuthSuccess={setCurrentUser}
+        />
+      )}
+
+      {activePage === 'signup' && (
+        <SignUpPage
+          onNavigate={setActivePage}
+          onAuthSuccess={setCurrentUser}
+        />
+      )}
+
+      {activePage === 'profile' && (
+        <ProfilePage
+          user={currentUser}
+          onUpdateUser={setCurrentUser}
+          onLogout={handleLogout}
+          onNavigate={setActivePage}
+        />
       )}
 
       <CartDrawer
