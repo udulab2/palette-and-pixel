@@ -49,9 +49,9 @@ export default function Navbar({
             aria-label="Shopping Cart"
             title="Cart"
             onClick={onOpenCart}
-            >
-              <ShoppingCart size={22} />
-              {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+          >
+            <ShoppingCart size={22} />
+            {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
           </button>
         </div>
       </div>
@@ -72,17 +72,28 @@ export default function Navbar({
           className={activePage === 'explore' ? 'active' : ''}
           onClick={(e) => {
             e.preventDefault();
+            onSearchChange('');
             onNavigate('explore');
           }}
         >
           EXPLORE
         </a>
-        <a href="#artists" onClick={() => onNavigate('home')}>ARTISTS</a>
+        <a
+          href="#artists"
+          className={activePage === 'artists' ? 'active' : ''}
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate('artists');
+          }}
+        >
+          ARTISTS
+        </a>
         <a href="#about" onClick={() => onNavigate('home')}>ABOUT US</a>
         <a
           href="#categories"
           onClick={(e) => {
             e.preventDefault();
+            onSearchChange('');
             onNavigate('explore');
           }}
         >

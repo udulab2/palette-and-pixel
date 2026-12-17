@@ -1,0 +1,116 @@
+.artists-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+.artists-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.artists-header h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2.4rem;
+  color: #f8fafc;
+  margin-bottom: 0.5rem;
+}
+
+.artists-header p {
+  color: #94a3b8;
+  font-size: 1rem;
+}
+
+.artists-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.75rem;
+}
+
+.artist-profile-card {
+  background: #141720;
+  border: 1px solid #232838;
+  border-radius: 16px;
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.artist-profile-card:hover {
+  transform: translateY(-4px);
+  border-color: #e63946;
+}
+
+.artist-card-top {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.artist-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e63946;
+}
+
+.artist-card-top h3 {
+  font-size: 1.25rem;
+  color: #f8fafc;
+  margin: 0 0 0.25rem;
+}
+
+.artist-specialty {
+  font-size: 0.85rem;
+  color: #e63946;
+  font-weight: 500;
+}
+
+.artist-bio {
+  color: #cbd5e1;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+
+.artist-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1rem;
+  border-top: 1px solid #1e2433;
+}
+
+.artwork-count {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.view-portfolio-btn {
+  background: transparent;
+  border: 1px solid #e63946;
+  color: #f8fafc;
+  padding: 0.45rem 1rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.view-portfolio-btn:hover {
+  background: #e63946;
+}
+
+.artists-empty {
+  text-align: center;
+  color: #94a3b8;
+  padding: 4rem 1rem;
+  background: #141720;
+  border-radius: 16px;
+}
