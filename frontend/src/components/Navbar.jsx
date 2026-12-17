@@ -1,4 +1,4 @@
-import { Search, LogIn, ShoppingCart } from 'lucide-react';
+import { Search, LogIn, User, ShoppingCart } from 'lucide-react';
 import './Navbar.css';
 
 export default function Navbar({
@@ -8,6 +8,7 @@ export default function Navbar({
   searchQuery = '',
   onSearchChange,
   onOpenCart,
+  currentUser = null,
 }) {
   const handleSearchInput = (e) => {
     onSearchChange(e.target.value);
@@ -41,8 +42,13 @@ export default function Navbar({
         </div>
 
         <div className="nav-actions">
-          <button className="icon-btn" aria-label="Login" title="Sign In">
-            <LogIn size={22} />
+          <button
+            className="icon-btn"
+            aria-label={currentUser ? 'Profile' : 'Login'}
+            title={currentUser ? currentUser.name : 'Sign In'}
+            onClick={() => onNavigate(currentUser ? 'profile' : 'login')}
+          >
+            {currentUser ? <User size={22} /> : <LogIn size={22} />}
           </button>
           <button
             className="icon-btn"

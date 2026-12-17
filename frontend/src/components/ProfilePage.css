@@ -1,0 +1,160 @@
+.profile-page {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+.profile-card {
+  background: #141720;
+  border: 1px solid #232838;
+  border-radius: 18px;
+  padding: 2.25rem;
+  color: #f8fafc;
+}
+
+.empty-profile {
+  text-align: center;
+  padding: 3.5rem 1.5rem;
+}
+
+.empty-profile p {
+  color: #94a3b8;
+  margin-bottom: 1.5rem;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid #1e2433;
+  flex-wrap: wrap;
+}
+
+.profile-avatar {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #e63946;
+}
+
+.profile-title {
+  flex: 1;
+  min-width: 200px;
+}
+
+.role-badge {
+  display: inline-block;
+  background: rgba(230, 57, 70, 0.15);
+  color: #e63946;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  margin-bottom: 0.45rem;
+}
+
+.profile-title h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2rem;
+  margin: 0;
+}
+
+.profile-email {
+  color: #94a3b8;
+  font-size: 0.92rem;
+  margin: 0.2rem 0 0;
+}
+
+.profile-actions {
+  display: flex;
+  gap: 0.65rem;
+}
+
+.primary-btn {
+  background: #e63946;
+  color: #fff;
+  border: none;
+  padding: 0.65rem 1.35rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-btn:hover {
+  background: #d62839;
+}
+
+.secondary-btn {
+  background: #1c2130;
+  color: #f8fafc;
+  border: 1px solid #2d3548;
+  padding: 0.6rem 1.1rem;
+  border-radius: 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.logout-btn {
+  background: transparent;
+  color: #f87171;
+  border: 1px solid #7f1d1d;
+  padding: 0.6rem 1.1rem;
+  border-radius: 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  background: rgba(239, 68, 68, 0.15);
+}
+
+.profile-body {
+  padding-top: 1.75rem;
+}
+
+.profile-section h3 {
+  font-size: 1rem;
+  color: #94a3b8;
+  margin: 0 0 0.5rem;
+}
+
+.profile-section p {
+  color: #e2e8f0;
+  line-height: 1.6;
+  margin: 0 0 2rem;
+}
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+}
+
+.stat-box {
+  background: #0d1017;
+  border: 1px solid #1e2433;
+  border-radius: 12px;
+  padding: 1.25rem;
+  text-align: center;
+}
+
+.stat-value {
+  display: block;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.profile-edit-form {
+  padding-top: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
