@@ -5,6 +5,7 @@ import ArtistSpotlight from './components/ArtistSpotlight';
 import CuratedCollections from './components/CuratedCollections';
 import FeaturedArtworks from './components/FeaturedArtworks';
 import ExplorePage from './components/ExplorePage';
+import ArtistsPage from './components/ArtistsPage';
 import CartDrawer from './components/CartDrawer';
 
 function App() {
@@ -35,6 +36,11 @@ function App() {
     );
   };
 
+  const handleSelectArtist = (artistName) => {
+    setSearchQuery(artistName);
+    setActivePage('explore');
+  };
+
   return (
     <div>
       <Navbar
@@ -46,18 +52,24 @@ function App() {
         onOpenCart={() => setIsCartOpen(true)}
       />
 
-      {activePage === 'home' ? (
+      {activePage === 'home' && (
         <>
           <HeroSection />
           <ArtistSpotlight />
           <CuratedCollections />
           <FeaturedArtworks onAddToCart={handleAddToCart} />
         </>
-      ) : (
+      )}
+
+      {activePage === 'explore' && (
         <ExplorePage
           onAddToCart={handleAddToCart}
           searchQuery={searchQuery}
         />
+      )}
+
+      {activePage === 'artists' && (
+        <ArtistsPage onSelectArtist={handleSelectArtist} />
       )}
 
       <CartDrawer
