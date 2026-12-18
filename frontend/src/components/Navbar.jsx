@@ -94,13 +94,22 @@ export default function Navbar({
         >
           ARTISTS
         </a>
-        <a href="#about" onClick={() => onNavigate('home')}>ABOUT US</a>
         <a
-          href="#categories"
+          href="#about"
+          className={activePage === 'about' ? 'active' : ''}
           onClick={(e) => {
             e.preventDefault();
-            onSearchChange('');
-            onNavigate('explore');
+            onNavigate('about');
+          }}
+        >
+          ABOUT US
+        </a>
+        <a
+          href="#categories"
+          className={activePage === 'categories' ? 'active' : ''}
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate('categories');
           }}
         >
           CATEGORIES

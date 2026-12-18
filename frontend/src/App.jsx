@@ -6,6 +6,8 @@ import CuratedCollections from './components/CuratedCollections';
 import FeaturedArtworks from './components/FeaturedArtworks';
 import ExplorePage from './components/ExplorePage';
 import ArtistsPage from './components/ArtistsPage';
+import AboutUsPage from './components/AboutUsPage';
+import CategoriesPage from './components/CategoriesPage';
 import { LoginPage, SignUpPage } from './components/AuthPages';
 import ProfilePage from './components/ProfilePage';
 import CartDrawer from './components/CartDrawer';
@@ -44,6 +46,11 @@ function App() {
     setActivePage('explore');
   };
 
+  const handleSelectCategory = (categoryName) => {
+    setSearchQuery(categoryName);
+    setActivePage('explore');
+  };
+
   const handleLogout = () => {
     setCurrentUser(null);
     setActivePage('home');
@@ -79,6 +86,14 @@ function App() {
 
       {activePage === 'artists' && (
         <ArtistsPage onSelectArtist={handleSelectArtist} />
+      )}
+
+      {activePage === 'about' && (
+        <AboutUsPage onNavigate={setActivePage} />
+      )}
+
+      {activePage === 'categories' && (
+        <CategoriesPage onSelectCategory={handleSelectCategory} />
       )}
 
       {activePage === 'login' && (
