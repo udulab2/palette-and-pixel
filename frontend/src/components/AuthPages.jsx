@@ -1,21 +1,41 @@
 import { useState } from 'react';
 import './AuthPages.css';
 
+const API_BASE = 'http://127.0.0.1:8000/api';
+
 export function LoginPage({ onNavigate, onAuthSuccess }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Temporary mock login before Django JWT/Session backend connection
-    onAuthSuccess({
-      name: email.split('@')[0] || 'Art Lover',
-      email,
-      role: 'buyer',
-      bio: 'Collecting original independent artworks on Palette & Pixel.',
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80',
-    });
-    onNavigate('profile');
+    setError('');
+    setLoading(true);
+
+    try {
+      const res = await fetch(`${API_BASE}/auth/login/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || 'Login failed. Please check your credentials.');
+        setLoading(false);
+        return;
+      }
+
+      localStorage.setItem('authToken', data.token);
+      onAuthSuccess(data.user);
+      onNavigate('profile');
+    } catch (err) {
+      setError('Cannot connect to server. Make sure Django backend is running.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -23,6 +43,8 @@ export function LoginPage({ onNavigate, onAuthSuccess }) {
       <div className="auth-card">
         <h1>Welcome Back</h1>
         <p className="auth-subtitle">Sign in to manage your collection and orders</p>
+
+        {error && <p className="auth-error" style={{ color: '#f87171', fontSize: '0.88rem', textAlign: 'center' }}>{error}</p>}
 
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="form-group">
@@ -47,8 +69,8 @@ export function LoginPage({ onNavigate, onAuthSuccess }) {
             />
           </div>
 
-          <button type="submit" className="auth-submit-btn">
-            Sign In
+          <button type="submit" className="auth-submit-btn" disabled={loading}>
+            {loading ? 'Signing In...' : 'Sign In'}
           </button>
         </form>
 
@@ -70,20 +92,36 @@ export function SignUpPage({ onNavigate, onAuthSuccess }) {
     password: '',
     role: 'buyer',
   });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onAuthSuccess({
-      name: formData.name,
-      email: formData.email,
-      role: formData.role,
-      bio:
-        formData.role === 'artist'
-          ? 'Independent artist sharing original works on Palette & Pixel.'
-          : 'Art enthusiast & collector.',
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80',
-    });
-    onNavigate('profile');
+    setError('');
+    setLoading(true);
+
+    try {
+      const res = await fetch(`${API_BASE}/auth/register/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || 'Registration failed.');
+        setLoading(false);
+        return;
+      }
+
+      localStorage.setItem('authToken', data.token);
+      onAuthSuccess(data.user);
+      onNavigate('profile');
+    } catch (err) {
+      setError('Cannot connect to server. Make sure Django backend is running.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -108,6 +146,8 @@ export function SignUpPage({ onNavigate, onAuthSuccess }) {
             Independent Artist
           </button>
         </div>
+
+        {error && <p className="auth-error" style={{ color: '#f87171', fontSize: '0.88rem', textAlign: 'center' }}>{error}</p>}
 
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="form-group">
@@ -143,8 +183,8 @@ export function SignUpPage({ onNavigate, onAuthSuccess }) {
             />
           </div>
 
-          <button type="submit" className="auth-submit-btn">
-            Sign Up as {formData.role === 'artist' ? 'Artist' : 'Collector'}
+          <button type="submit" className="auth-submit-btn" disabled={loading}>
+            {loading ? 'Creating Account...' : `Sign Up as ${formData.role === 'artist' ? 'Artist' : 'Collector'}`}
           </button>
         </form>
 

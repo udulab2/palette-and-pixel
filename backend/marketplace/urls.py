@@ -1,7 +1,13 @@
 from django.urls import path
-from .views import ArtistListView, ArtworkListView
+from . import views
 
 urlpatterns = [
-    path('artists/', ArtistListView.as_view(), name='artist-list'),
-    path('artworks/', ArtworkListView.as_view(), name='artwork-list'),
+    # Marketplace Endpoints
+    path('artworks/', views.ArtworkListView.as_view(), name='artwork-list'),
+    path('artists/', views.ArtistListView.as_view(), name='artist-list'),
+
+    # Authentication & User Profile Endpoints
+    path('auth/register/', views.register_user, name='register-user'),
+    path('auth/login/', views.login_user, name='login-user'),
+    path('auth/profile/', views.user_profile, name='user-profile'),
 ]
