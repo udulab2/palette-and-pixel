@@ -152,6 +152,7 @@ function App() {
         onRemoveItem={handleRemoveFromCart}
         onUpdateFrame={handleUpdateFrame}
         onClearCart={() => setCart([])}
+        onNavigate={setActivePage}
       />
     </div>
   );
