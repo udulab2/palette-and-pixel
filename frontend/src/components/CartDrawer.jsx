@@ -1,83 +1,132 @@
+import { useState } from 'react';
 import { X, Trash2 } from 'lucide-react';
 import './CartDrawer.css';
 
-const FRAME_PRICES = {
-  unframed: 0,
-  black: 15,
-  oak: 20,
-};
+const API_BASE = 'http://127.0.0.1:8000/api';
+
+const FRAME_OPTIONS = [
+  { value: 'unframed', label: 'Unframed', extra: 0 },
+  { value: 'black', label: 'Matte Black Frame', extra: 35 },
+  { value: 'walnut', label: 'Walnut Wood Frame', extra: 45 },
+  { value: 'gold', label: 'Gallery Gold Frame', extra: 55 },
+];
 
 export default function CartDrawer({
   isOpen,
   onClose,
-  cartItems,
+  cartItems = [],
   onRemoveItem,
   onUpdateFrame,
   onClearCart,
+  onNavigate,
 }) {
+  const [submitting, setSubmitting] = useState(false);
+
   if (!isOpen) return null;
 
-  const subtotal = cartItems.reduce((sum, item) => {
-    const frameCost = FRAME_PRICES[item.frame || 'unframed'] || 0;
-    return sum + item.price + frameCost;
-  }, 0);
+  const getFrameExtra = (frameValue) => {
+    const found = FRAME_OPTIONS.find((f) => f.value === frameValue);
+    return found ? found.extra : 0;
+  };
 
-  const handleCheckout = () => {
-    alert(`Order placed! Total: $${subtotal.toFixed(2)}`);
-    onClearCart();
-    onClose();
+  const subtotal = cartItems.reduce(
+    (sum, item) => sum + Number(item.price || 0) + getFrameExtra(item.frame),
+    0
+  );
+
+  const handleCheckout = async () => {
+    const token = localStorage.getItem('authToken');
+    if (!token) {
+      alert('Please sign in to place an order.');
+      onClose();
+      if (onNavigate) onNavigate('login');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const payloadItems = cartItems.map((item) => ({
+        title: item.title,
+        image: item.image || '',
+        frame: item.frame || 'unframed',
+        price: Number(item.price || 0) + getFrameExtra(item.frame),
+      }));
+
+      const res = await fetch(`${API_BASE}/orders/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Token ${token}`,
+        },
+        body: JSON.stringify({
+          items: payloadItems,
+          total_amount: subtotal,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Checkout failed.');
+        setSubmitting(false);
+        return;
+      }
+
+      alert(`Order #${data.order_id} placed successfully!`);
+      onClearCart();
+      onClose();
+      if (onNavigate) onNavigate('profile');
+    } catch (err) {
+      alert('Could not connect to server.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <div className="cart-backdrop" onClick={onClose}>
-      <div className="cart-drawer" onClick={(e) => e.stopPropagation()}>
+    <div className="cart-overlay" onClick={onClose}>
+      <aside className="cart-drawer" onClick={(e) => e.stopPropagation()}>
         <div className="cart-header">
-          <h2>Your Collector Cart ({cartItems.length})</h2>
-          <button className="close-cart-btn" onClick={onClose} aria-label="Close cart">
-            <X size={22} />
+          <h2>Your Cart ({cartItems.length})</h2>
+          <button className="close-btn" onClick={onClose} aria-label="Close Cart">
+            <X size={20} />
           </button>
         </div>
 
-        <div className="cart-items-list">
+        <div className="cart-items">
           {cartItems.length === 0 ? (
-            <div className="cart-empty">
-              <p>Your cart is empty.</p>
-              <p style={{ fontSize: '13px', marginTop: '6px' }}>
-                Explore curated artworks and add pieces to your collection.
-              </p>
-            </div>
+            <p className="empty-cart">Your cart is empty.</p>
           ) : (
             cartItems.map((item) => {
-              const frameCost = FRAME_PRICES[item.frame || 'unframed'] || 0;
+              const itemTotal = Number(item.price || 0) + getFrameExtra(item.frame);
               return (
-                <div className="cart-item" key={item.cartItemId}>
-                  <img src={item.image} alt={item.title} />
+                <div key={item.cartItemId} className="cart-item">
+                  {item.image && (
+                    <img src={item.image} alt={item.title} className="cart-item-img" />
+                  )}
                   <div className="cart-item-details">
                     <h4>{item.title}</h4>
-                    <span className="cart-item-artist">by {item.artist}</span>
+                    <p className="cart-item-price">${itemTotal.toFixed(2)}</p>
 
                     <select
                       className="frame-select"
                       value={item.frame || 'unframed'}
                       onChange={(e) => onUpdateFrame(item.cartItemId, e.target.value)}
                     >
-                      <option value="unframed">Unframed Canvas / Print (+$0)</option>
-                      <option value="black">Classic Matte Black Frame (+$15)</option>
-                      <option value="oak">Natural Teak / Oak Frame (+$20)</option>
+                      {FRAME_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label} {opt.extra > 0 ? `(+$${opt.extra})` : ''}
+                        </option>
+                      ))}
                     </select>
-
-                    <div className="cart-item-bottom">
-                      <span className="cart-item-price">
-                        ${(item.price + frameCost).toFixed(2)}
-                      </span>
-                      <button
-                        className="remove-item-btn"
-                        onClick={() => onRemoveItem(item.cartItemId)}
-                      >
-                        <Trash2 size={13} /> Remove
-                      </button>
-                    </div>
                   </div>
+
+                  <button
+                    className="remove-btn"
+                    onClick={() => onRemoveItem(item.cartItemId)}
+                    aria-label="Remove item"
+                  >
+                    <Trash2 size={18} />
+                  </button>
                 </div>
               );
             })
@@ -86,16 +135,20 @@ export default function CartDrawer({
 
         {cartItems.length > 0 && (
           <div className="cart-footer">
-            <div className="cart-total-row">
-              <span>Total</span>
-              <span className="cart-total-amount">${subtotal.toFixed(2)}</span>
+            <div className="cart-subtotal">
+              <span>Subtotal</span>
+              <strong>${subtotal.toFixed(2)}</strong>
             </div>
-            <button className="checkout-btn" onClick={handleCheckout}>
-              Proceed to Checkout
+            <button
+              className="checkout-btn"
+              onClick={handleCheckout}
+              disabled={submitting}
+            >
+              {submitting ? 'Placing Order...' : 'Proceed to Checkout'}
             </button>
           </div>
         )}
-      </div>
+      </aside>
     </div>
   );
 }

@@ -10,4 +10,7 @@ urlpatterns = [
     path('auth/register/', views.register_user, name='register-user'),
     path('auth/login/', views.login_user, name='login-user'),
     path('auth/profile/', views.user_profile, name='user-profile'),
+    
+    path('orders/', views.orders_view, name='orders'),
+
 ]

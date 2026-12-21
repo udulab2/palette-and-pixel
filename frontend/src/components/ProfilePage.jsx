@@ -7,6 +7,7 @@ export default function ProfilePage({ user, onUpdateUser, onLogout, onNavigate }
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
+  const [orders, setOrders] = useState([]);
   const [formData, setFormData] = useState({
     name: user?.name || '',
     bio: user?.bio || '',
@@ -21,6 +22,18 @@ export default function ProfilePage({ user, onUpdateUser, onLogout, onNavigate }
         avatar: user.avatar || '',
       });
     }
+  }, [user]);
+
+  useEffect(() => {
+    const token = localStorage.getItem('authToken');
+    if (!user || !token) return;
+
+    fetch(`${API_BASE}/orders/`, {
+      headers: { Authorization: `Token ${token}` },
+    })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setOrders(data))
+      .catch(() => setOrders([]));
   }, [user]);
 
   if (!user) {
@@ -151,7 +164,7 @@ export default function ProfilePage({ user, onUpdateUser, onLogout, onNavigate }
 
             <div className="profile-stats">
               <div className="stat-box">
-                <span className="stat-value">0</span>
+                <span className="stat-value">{orders.length}</span>
                 <span className="stat-label">Orders Placed</span>
               </div>
               <div className="stat-box">
@@ -162,6 +175,53 @@ export default function ProfilePage({ user, onUpdateUser, onLogout, onNavigate }
                 <div className="stat-box">
                   <span className="stat-value">0</span>
                   <span className="stat-label">Listed Works</span>
+                </div>
+              )}
+            </div>
+
+            <div className="profile-section" style={{ marginTop: '2rem' }}>
+              <h3>Order History</h3>
+              {orders.length === 0 ? (
+                <p style={{ color: '#94a3b8' }}>You haven&apos;t placed any orders yet.</p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '0.75rem' }}>
+                  {orders.map((order) => (
+                    <div
+                      key={order.id}
+                      style={{
+                        background: '#0f1219',
+                        border: '1px solid #232838',
+                        borderRadius: '12px',
+                        padding: '1rem',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                        <strong>Order #{order.id}</strong>
+                        <span style={{ color: '#e63946', fontWeight: 600 }}>{order.status}</span>
+                      </div>
+                      <p style={{ color: '#94a3b8', fontSize: '0.85rem', margin: '0 0 0.75rem' }}>
+                        {order.created_at} • Total: ${order.total_amount.toFixed(2)}
+                      </p>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                        {order.items.map((item) => (
+                          <div
+                            key={item.id}
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              fontSize: '0.9rem',
+                              color: '#cbd5e1',
+                            }}
+                          >
+                            <span>
+                              {item.artwork_title} ({item.frame})
+                            </span>
+                            <span>${item.price.toFixed(2)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>

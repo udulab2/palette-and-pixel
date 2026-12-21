@@ -6,7 +6,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
-from .models import Artist, Artwork, UserProfile
+from .models import Artist, Artwork, Order, OrderItem, UserProfile
 from .serializers import ArtistSerializer, ArtworkSerializer
 
 
@@ -116,3 +116,65 @@ def user_profile(request):
 
     token, _ = Token.objects.get_or_create(user=user)
     return Response(serialize_user_response(user, token.key))
+
+
+# --- Orders & Checkout API View ---
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticated])
+def orders_view(request):
+    if request.method == 'GET':
+        orders = Order.objects.filter(user=request.user).order_by('-created_at')
+        data = [
+            {
+                'id': order.id,
+                'total_amount': float(order.total_amount),
+                'status': order.status,
+                'created_at': order.created_at.strftime('%Y-%m-%d %H:%M'),
+                'items': [
+                    {
+                        'id': item.id,
+                        'artwork_title': item.artwork_title,
+                        'artwork_image': item.artwork_image,
+                        'frame': item.frame,
+                        'price': float(item.price),
+                    }
+                    for item in order.items.all()
+                ],
+            }
+            for order in orders
+        ]
+        return Response(data)
+
+    if request.method == 'POST':
+        items = request.data.get('items', [])
+        total_amount = request.data.get('total_amount', 0)
+
+        if not items:
+            return Response(
+                {'error': 'Cart is empty.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        order = Order.objects.create(
+            user=request.user,
+            total_amount=total_amount,
+            status='Pending',
+        )
+
+        for item in items:
+            OrderItem.objects.create(
+                order=order,
+                artwork_title=item.get('title', 'Untitled Artwork'),
+                artwork_image=item.get('image', ''),
+                frame=item.get('frame', 'unframed'),
+                price=item.get('price', 0),
+            )
+
+        return Response(
+            {
+                'message': 'Order placed successfully!',
+                'order_id': order.id,
+            },
+            status=status.HTTP_201_CREATED,
+        )
