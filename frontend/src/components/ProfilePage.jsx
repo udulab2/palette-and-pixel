@@ -1,13 +1,27 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import './ProfilePage.css';
+
+const API_BASE = 'http://127.0.0.1:8000/api';
 
 export default function ProfilePage({ user, onUpdateUser, onLogout, onNavigate }) {
   const [isEditing, setIsEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
   const [formData, setFormData] = useState({
     name: user?.name || '',
     bio: user?.bio || '',
     avatar: user?.avatar || '',
   });
+
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        name: user.name || '',
+        bio: user.bio || '',
+        avatar: user.avatar || '',
+      });
+    }
+  }, [user]);
 
   if (!user) {
     return (
@@ -26,10 +40,37 @@ export default function ProfilePage({ user, onUpdateUser, onLogout, onNavigate }
     );
   }
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-    onUpdateUser({ ...user, ...formData });
-    setIsEditing(false);
+    setSaving(true);
+    setMessage('');
+
+    const token = localStorage.getItem('authToken');
+    try {
+      const res = await fetch(`${API_BASE}/auth/profile/`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Token ${token}`,
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setMessage(data.error || 'Failed to update profile.');
+        setSaving(false);
+        return;
+      }
+
+      onUpdateUser(data.user);
+      setIsEditing(false);
+      setMessage('Profile updated successfully!');
+    } catch (err) {
+      setMessage('Could not connect to server.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -47,7 +88,10 @@ export default function ProfilePage({ user, onUpdateUser, onLogout, onNavigate }
           <div className="profile-actions">
             <button
               className="secondary-btn"
-              onClick={() => setIsEditing(!isEditing)}
+              onClick={() => {
+                setIsEditing(!isEditing);
+                setMessage('');
+              }}
             >
               {isEditing ? 'Cancel' : 'Edit Profile'}
             </button>
@@ -56,6 +100,12 @@ export default function ProfilePage({ user, onUpdateUser, onLogout, onNavigate }
             </button>
           </div>
         </div>
+
+        {message && (
+          <p style={{ color: '#4ade80', fontSize: '0.9rem', marginTop: '1rem' }}>
+            {message}
+          </p>
+        )}
 
         {isEditing ? (
           <form onSubmit={handleSave} className="profile-edit-form">
@@ -88,8 +138,8 @@ export default function ProfilePage({ user, onUpdateUser, onLogout, onNavigate }
               />
             </div>
 
-            <button type="submit" className="primary-btn">
-              Save Changes
+            <button type="submit" className="primary-btn" disabled={saving}>
+              {saving ? 'Saving...' : 'Save Changes'}
             </button>
           </form>
         ) : (

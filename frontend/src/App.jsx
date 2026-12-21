@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import ArtistSpotlight from './components/ArtistSpotlight';
@@ -12,12 +12,37 @@ import { LoginPage, SignUpPage } from './components/AuthPages';
 import ProfilePage from './components/ProfilePage';
 import CartDrawer from './components/CartDrawer';
 
+const API_BASE = 'http://127.0.0.1:8000/api';
+
 function App() {
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [activePage, setActivePage] = useState('home');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentUser, setCurrentUser] = useState(null);
+
+  // Page refresh kalama auto-login wenna
+  useEffect(() => {
+    const token = localStorage.getItem('authToken');
+    if (!token) return;
+
+    fetch(`${API_BASE}/auth/profile/`, {
+      headers: {
+        Authorization: `Token ${token}`,
+      },
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error('Invalid token');
+        return res.json();
+      })
+      .then((data) => {
+        if (data.user) setCurrentUser(data.user);
+      })
+      .catch(() => {
+        localStorage.removeItem('authToken');
+        setCurrentUser(null);
+      });
+  }, []);
 
   const handleAddToCart = (artwork) => {
     const newItem = {
@@ -52,6 +77,7 @@ function App() {
   };
 
   const handleLogout = () => {
+    localStorage.removeItem('authToken');
     setCurrentUser(null);
     setActivePage('home');
   };
