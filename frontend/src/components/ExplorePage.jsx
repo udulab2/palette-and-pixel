@@ -3,7 +3,7 @@ import './ExplorePage.css';
 
 const CATEGORIES = ['All', 'Landscapes', 'Abstract', 'Portraits', 'Traditional', 'Digital'];
 
-export default function ExplorePage({ onAddToCart, searchQuery = '' }) {
+export default function ExplorePage({ onAddToCart, onSelectArtwork, searchQuery }) {
   const [artworks, setArtworks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -93,7 +93,13 @@ export default function ExplorePage({ onAddToCart, searchQuery = '' }) {
             <div className="art-card" key={art.id}>
               <div className="art-image-wrap">
                 <span className="category-badge">{art.category}</span>
-                <img src={art.image} alt={art.title} />
+                <img
+                  src={art.image}
+                  alt={art.title}
+                  onClick={() => onSelectArtwork && onSelectArtwork(art)}
+                  style={{ cursor: 'pointer' }}
+                />
+
               </div>
               <div className="art-info">
                 <h3>{art.title}</h3>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import './FeaturedArtworks.css';
 
-export default function FeaturedArtworks({ onAddToCart }) {
+export default function FeaturedArtworks({ onAddToCart, onSelectArtwork }) {
   const [featured, setFeatured] = useState([]);
 
   useEffect(() => {
@@ -33,7 +33,13 @@ export default function FeaturedArtworks({ onAddToCart }) {
         {featured.map((art) => (
           <div className="art-card" key={art.id}>
             <div className="art-image-wrap">
-              <img src={art.image} alt={art.title} />
+              <img
+                src={art.image}
+                alt={art.title}
+                onClick={() => onSelectArtwork && onSelectArtwork(art)}
+                style={{ cursor: 'pointer' }}
+              />
+
             </div>
             <div className="art-info">
               <h3>{art.title}</h3>
