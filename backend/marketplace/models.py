@@ -28,6 +28,7 @@ class Artwork(models.Model):
     image_url = models.URLField(max_length=500)
     is_featured = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    image_file = models.ImageField(upload_to='artworks/', blank=True, null=True)
 
     def __str__(self):
         return f"{self.title} by {self.artist.name}"
@@ -42,10 +43,8 @@ class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='buyer')
     bio = models.TextField(blank=True, default='')
-    avatar = models.URLField(
-        blank=True,
-        default='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80',
-    )
+    avatar = models.URLField(blank=True, default='')
+    avatar_file = models.ImageField(upload_to='avatars/', blank=True, null=True)  # <-- Menna methana
 
     def __str__(self):
         return f"{self.user.username} ({self.role})"

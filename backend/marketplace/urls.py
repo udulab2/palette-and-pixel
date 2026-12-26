@@ -12,5 +12,7 @@ urlpatterns = [
     path('auth/profile/', views.user_profile, name='user-profile'),
     
     path('orders/', views.orders_view, name='orders'),
+    
+    path('artworks/upload/', views.upload_artwork, name='upload-artwork'),
 
 ]

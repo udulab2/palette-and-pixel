@@ -26,8 +26,15 @@ class ArtistListView(generics.ListAPIView):
 
 # --- Authentication & Profile API Views ---
 
-def serialize_user_response(user, token_key):
+def serialize_user_response(user, token_key, request=None):
     profile, _ = UserProfile.objects.get_or_create(user=user)
+    avatar_url = profile.avatar
+    if profile.avatar_file:
+        avatar_url = (
+            request.build_absolute_uri(profile.avatar_file.url)
+            if request
+            else profile.avatar_file.url
+        )
     return {
         'token': token_key,
         'user': {
@@ -36,7 +43,7 @@ def serialize_user_response(user, token_key):
             'email': user.email,
             'role': profile.role,
             'bio': profile.bio,
-            'avatar': profile.avatar,
+            'avatar': avatar_url,
         },
     }
 
@@ -112,10 +119,12 @@ def user_profile(request):
             profile.bio = request.data['bio']
         if 'avatar' in request.data:
             profile.avatar = request.data['avatar']
+        if 'avatar_file' in request.FILES:
+            profile.avatar_file = request.FILES['avatar_file']
         profile.save()
 
     token, _ = Token.objects.get_or_create(user=user)
-    return Response(serialize_user_response(user, token.key))
+    return Response(serialize_user_response(user, token.key, request))
 
 
 # --- Orders & Checkout API View ---
@@ -178,3 +187,45 @@ def orders_view(request):
             },
             status=status.HTTP_201_CREATED,
         )
+        
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def upload_artwork(request):
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    if profile.role != 'artist':
+        return Response(
+            {'error': 'Only artists can upload artworks.'},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    title = request.data.get('title', '').strip()
+    price = request.data.get('price', 0)
+    category = request.data.get('category', 'Digital')
+    description = request.data.get('description', '')
+    image_file = request.FILES.get('image_file')
+
+    if not title or not image_file:
+        return Response(
+            {'error': 'Title and image file are required.'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    artwork = Artwork.objects.create(
+        title=title,
+        price=price,
+        category=category,
+        description=description,
+        image_file=image_file,
+        # oyage Artwork model eke artist ForeignKey thiyenawa nam eka methana set karanna
+    )
+
+    image_url = request.build_absolute_uri(artwork.image_file.url)
+    return Response(
+        {
+            'message': 'Artwork uploaded successfully!',
+            'id': artwork.id,
+            'title': artwork.title,
+            'image': image_url,
+        },
+        status=status.HTTP_201_CREATED,
+    )
