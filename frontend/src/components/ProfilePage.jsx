@@ -14,6 +14,17 @@ export default function ProfilePage({ user, onUpdateUser, onLogout, onNavigate }
     avatar: user?.avatar || '',
   });
 
+  // Profile picture file upload states
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [avatarPreview, setAvatarPreview] = useState('');
+
+  // Artist artwork upload states
+  const [artTitle, setArtTitle] = useState('');
+  const [artPrice, setArtPrice] = useState('');
+  const [artCategory, setArtCategory] = useState('Digital');
+  const [artFile, setArtFile] = useState(null);
+  const [artUploading, setArtUploading] = useState(false);
+
   useEffect(() => {
     if (user) {
       setFormData({
@@ -53,36 +64,84 @@ export default function ProfilePage({ user, onUpdateUser, onLogout, onNavigate }
     );
   }
 
+  const handleAvatarChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setAvatarFile(file);
+    setAvatarPreview(URL.createObjectURL(file));
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
     setMessage('');
 
     const token = localStorage.getItem('authToken');
+    const payload = new FormData();
+    payload.append('name', formData.name);
+    payload.append('bio', formData.bio);
+    if (avatarFile) {
+      payload.append('avatar_file', avatarFile);
+    }
+
     try {
       const res = await fetch(`${API_BASE}/auth/profile/`, {
         method: 'PATCH',
         headers: {
-          'Content-Type': 'application/json',
           Authorization: `Token ${token}`,
         },
-        body: JSON.stringify(formData),
+        body: payload,
       });
 
       const data = await res.json();
       if (!res.ok) {
         setMessage(data.error || 'Failed to update profile.');
-        setSaving(false);
         return;
       }
 
       onUpdateUser(data.user);
       setIsEditing(false);
+      setAvatarFile(null);
+      setAvatarPreview('');
       setMessage('Profile updated successfully!');
     } catch (err) {
       setMessage('Could not connect to server.');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleUploadArtwork = async (e) => {
+    e.preventDefault();
+    if (!artFile) return alert('Please select an artwork image.');
+
+    setArtUploading(true);
+    const token = localStorage.getItem('authToken');
+    const payload = new FormData();
+    payload.append('title', artTitle);
+    payload.append('price', artPrice);
+    payload.append('category', artCategory);
+    payload.append('image_file', artFile);
+
+    try {
+      const res = await fetch(`${API_BASE}/artworks/upload/`, {
+        method: 'POST',
+        headers: { Authorization: `Token ${token}` },
+        body: payload,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Upload failed.');
+      } else {
+        alert('Artwork uploaded successfully!');
+        setArtTitle('');
+        setArtPrice('');
+        setArtFile(null);
+      }
+    } catch {
+      alert('Could not connect to server.');
+    } finally {
+      setArtUploading(false);
     }
   };
 
@@ -104,6 +163,8 @@ export default function ProfilePage({ user, onUpdateUser, onLogout, onNavigate }
               onClick={() => {
                 setIsEditing(!isEditing);
                 setMessage('');
+                setAvatarFile(null);
+                setAvatarPreview('');
               }}
             >
               {isEditing ? 'Cancel' : 'Edit Profile'}
@@ -133,13 +194,21 @@ export default function ProfilePage({ user, onUpdateUser, onLogout, onNavigate }
             </div>
 
             <div className="form-group">
-              <label>Avatar Image URL</label>
-              <input
-                type="url"
-                value={formData.avatar}
-                onChange={(e) => setFormData({ ...formData, avatar: e.target.value })}
-                placeholder="https://..."
-              />
+              <label>Profile Picture (Upload from Computer)</label>
+              <input type="file" accept="image/*" onChange={handleAvatarChange} />
+              {(avatarPreview || user.avatar) && (
+                <img
+                  src={avatarPreview || user.avatar}
+                  alt="Preview"
+                  style={{
+                    width: '80px',
+                    height: '80px',
+                    borderRadius: '50%',
+                    objectFit: 'cover',
+                    marginTop: '0.5rem',
+                  }}
+                />
+              )}
             </div>
 
             <div className="form-group">
@@ -225,6 +294,59 @@ export default function ProfilePage({ user, onUpdateUser, onLogout, onNavigate }
                 </div>
               )}
             </div>
+
+            {user.role === 'artist' && (
+              <div className="profile-section" style={{ marginTop: '2rem' }}>
+                <h3>Upload New Artwork</h3>
+                <form onSubmit={handleUploadArtwork} className="profile-edit-form">
+                  <div className="form-group">
+                    <label>Title</label>
+                    <input
+                      type="text"
+                      value={artTitle}
+                      onChange={(e) => setArtTitle(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Price ($)</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={artPrice}
+                      onChange={(e) => setArtPrice(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label>Category</label>
+                    <select value={artCategory} onChange={(e) => setArtCategory(e.target.value)}>
+                      <option value="Digital">Digital</option>
+                      <option value="Landscapes">Landscapes</option>
+                      <option value="Abstract">Abstract</option>
+                      <option value="Portraits">Portraits</option>
+                      <option value="Traditional">Traditional</option>
+                    </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label>Artwork Image</label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => setArtFile(e.target.files[0])}
+                      required
+                    />
+                  </div>
+
+                  <button type="submit" className="primary-btn" disabled={artUploading}>
+                    {artUploading ? 'Uploading...' : 'Upload Artwork'}
+                  </button>
+                </form>
+              </div>
+            )}
           </div>
         )}
       </div>
