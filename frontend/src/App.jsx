@@ -11,6 +11,7 @@ import CategoriesPage from './components/CategoriesPage';
 import { LoginPage, SignUpPage } from './components/AuthPages';
 import ProfilePage from './components/ProfilePage';
 import CartDrawer from './components/CartDrawer';
+import ArtworkModal from './components/ArtworkModal'; // 1. ArtworkModal import kala
 
 const API_BASE = 'http://127.0.0.1:8000/api';
 
@@ -20,6 +21,7 @@ function App() {
   const [activePage, setActivePage] = useState('home');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentUser, setCurrentUser] = useState(null);
+  const [selectedArtwork, setSelectedArtwork] = useState(null); // 2. Modal state eka
 
   // Page refresh kalama auto-login wenna
   useEffect(() => {
@@ -44,11 +46,12 @@ function App() {
       });
   }, []);
 
-  const handleAddToCart = (artwork) => {
+  // 3. Frame parameter ekath ekka Add to Cart
+  const handleAddToCart = (artwork, frame = 'unframed') => {
     const newItem = {
       ...artwork,
       cartItemId: Date.now() + Math.random(),
-      frame: 'unframed',
+      frame,
     };
     setCart((prev) => [...prev, newItem]);
     setIsCartOpen(true);
@@ -99,13 +102,19 @@ function App() {
           <HeroSection />
           <ArtistSpotlight />
           <CuratedCollections />
-          <FeaturedArtworks onAddToCart={handleAddToCart} />
+          {/* 4. onSelectArtwork pass kala */}
+          <FeaturedArtworks
+            onAddToCart={handleAddToCart}
+            onSelectArtwork={setSelectedArtwork}
+          />
         </>
       )}
 
       {activePage === 'explore' && (
+        /* 5. onSelectArtwork pass kala */
         <ExplorePage
           onAddToCart={handleAddToCart}
+          onSelectArtwork={setSelectedArtwork}
           searchQuery={searchQuery}
         />
       )}
@@ -153,6 +162,13 @@ function App() {
         onUpdateFrame={handleUpdateFrame}
         onClearCart={() => setCart([])}
         onNavigate={setActivePage}
+      />
+
+      {/* 6. CartDrawer ekata yatin ArtworkModal add kala */}
+      <ArtworkModal
+        artwork={selectedArtwork}
+        onClose={() => setSelectedArtwork(null)}
+        onAddToCart={handleAddToCart}
       />
     </div>
   );
